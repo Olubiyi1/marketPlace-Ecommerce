@@ -1,4 +1,5 @@
-// import redisConnection from "./config/redis.config.js";
+import "./config/redis.config.js"
+import "./Workers/reservation.worker.js"
 import app from "./app.js";
 import config from "./config/config.js";
 
