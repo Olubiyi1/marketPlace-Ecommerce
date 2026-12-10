@@ -44,7 +44,7 @@ model User {
   createAt       DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  orders Order[]
+  orders          Order[]
 }
 
 model Product {
