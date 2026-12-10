@@ -19,12 +19,16 @@ class OrderRepository {
     totalAmount: Prisma.Decimal,
     items: { productId: string; quantity: number; unitPrice: Prisma.Decimal }[],
   ) {
+
+    const reservationExpiry = new Date(Date.now() + 15 * 60 * 1000);
+
     // begin transaction
     const order = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({
         data: {
           customerId,
           totalAmount,
+          reservationExpiry
         },
       });
 

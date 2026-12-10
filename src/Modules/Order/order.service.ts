@@ -2,6 +2,7 @@ import AppError from "../../ErrorHandlers/appError.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import type { CreateOrderDTO } from "../../Modules/Order/order.dto.js";
 import orderRepository from "../../Repository/order.repository.js";
+import reservationQueue from "../../Queues/reservation.queue.js";
 
 class OrderService {
   async createOrder(customerId: string, data: CreateOrderDTO) {
@@ -64,7 +65,19 @@ class OrderService {
     });
 
     // send prepared data to repository
-    return orderRepository.createOrder(customerId, totalAmount, orderItems);
+
+    const order = await orderRepository.createOrder(customerId, totalAmount, orderItems)
+
+    await reservationQueue.add(
+      "expire-reservation",
+      {
+        orderId:order.id
+      },
+      {
+        delay: 15 * 60 * 1000
+      }
+    )
+    return order;
   }
 
   // for customer

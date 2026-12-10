@@ -52,7 +52,7 @@ const { default: redisEmailVerificationHelper } =
 const { generateToken, hashToken } =
   await import("../../Helpers/token.helper.js");
 const { default: emailVerificationQueue } =
-  await import("../../Modules/Queues/emailVerification.queue.js");
+  await import("../../Queues/emailVerification.queue.js");
 
 describe("registerUser", () => {
   beforeEach(() => {

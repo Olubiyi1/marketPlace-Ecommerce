@@ -3,7 +3,7 @@ import AppError from "../../ErrorHandlers/appError.js";
 import type { RegisterDTO, LoginDTO } from "./auth.dto.js";
 import redisEmailVerificationHelper from "../../Helpers/redis.emailVerification.helper.js";
 import { generateToken, hashToken } from "../../Helpers/token.helper.js";
-import emailVerificationQueue from "../Queues/emailVerification.queue.js";
+import emailVerificationQueue from "../../Queues/emailVerification.queue.js";
 import { createLabel } from "../../Utils/createLabel.js";
 import prisma from "../../lib/prisma.js";
 import Guards from "../../Guards/guards.js";
