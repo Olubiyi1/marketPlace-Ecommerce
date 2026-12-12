@@ -118,3 +118,5 @@ class CartService {
     return removedItem;
   }
 }
+
+export default new CartService;
