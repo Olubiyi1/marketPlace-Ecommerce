@@ -50,7 +50,7 @@ model User {
 model Product {
   id          String     @id @default(uuid())
   name        String
-  category    String
+  categoryId   String?
   price       Decimal    @db.Decimal(10, 2)
   quantity    Int        @default(0)
   image       String?
@@ -60,6 +60,18 @@ model Product {
   updatedAt   DateTime   @updatedAt
 
   orderItems OrderItem[]
+  category Category? @relation(fields: [categoryId],references:[id])
+}
+
+model Category{
+  id  String @id @default(uuid())
+  name String @unique
+  isActive  Boolean @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  product Product[]
+  
 }
 
 model Cart {
@@ -67,6 +79,7 @@ model Cart {
   customerId String   @unique
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  
 
   customer User       @relation(fields: [customerId], references: [id])
   items    CartItem[]
@@ -93,6 +106,7 @@ model Order {
   orderStatus       OrderStatus @default(PENDING)
   reservationExpiry DateTime?
   createdAt         DateTime    @default(now())
+  updatedAt  DateTime @updatedAt @default(now())
 
   customer User        @relation(fields: [customerId], references: [id])
   payments Payment[]
@@ -106,6 +120,7 @@ model OrderItem {
   quantity  Int
   unitPrice Decimal  @db.Decimal(10, 2)
   createdAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt @default(now())
 
   order   Order   @relation(fields: [orderId], references: [id])
   product Product @relation(fields: [productId], references: [id])
@@ -134,4 +149,7 @@ model AuditLog {
   oldValue  Json?
   newValue  Json?
   createdAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
+
+

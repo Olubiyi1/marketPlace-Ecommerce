@@ -1,7 +1,7 @@
 import cartRepository from "../../Repository/cart.repository.js";
 import AppError from "../../ErrorHandlers/appError.js";
 import productRepository from "../../Repository/product.repository.js";
-import userRepository from "../../Repository/user.repository.js";
+
 
 class CartService {
   async viewCart(userId: string) {
@@ -9,7 +9,28 @@ class CartService {
     if (!cart) {
       throw new AppError("You have no active cart", 404);
     }
-    return cart;
+    const items = cart.items.map((item)=>{
+      const price = Number(item.product.price)
+
+      // unit price
+      return{
+        id:item.id,
+        product:item.product,
+        quantity:item.quantity,
+        subTotal: price * item.quantity
+      }
+    
+    })
+      // total sum
+      const totalAmount = items.reduce((sum, item)=>{
+
+        return  sum + item.subTotal
+      },0)
+    return {
+      id:cart.id,
+      items,
+      totalAmount
+    }
   }
 
   async addToCart(userId: string, productId: string, quantity: number) {

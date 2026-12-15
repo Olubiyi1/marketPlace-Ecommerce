@@ -1,6 +1,6 @@
 export type CreateProductData = {
   name: string;
-  category: string;
+  categoryId: string;
   price: number;
   quantity: number;
   image?: string;
@@ -8,7 +8,7 @@ export type CreateProductData = {
 
 export type UpdateProductData = {
   name?: string;
-  category?: string;
+  categoryId?: string;
   price?: number;
   quantity?: number;
   image?: string;

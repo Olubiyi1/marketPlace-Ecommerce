@@ -16,9 +16,20 @@ class ProductController {
     );
   });
 
+  getProductByCategory = asyncHandler(async (req: Request, res: Response) => {
+    const categoryId = req.query.categoryId as string;
+
+    if (!categoryId) {
+      throw new AppError("Please provide a category ID", 400);
+    }
+
+    const products = await productService.findProductByCategory(categoryId)
+    return ResponseHandler.success(res,"Products retrieved successfully",products)
+  });
+
   // create product
   createProduct = asyncHandler(async (req: Request, res: Response) => {
-    const newProduct = req.body
+    const newProduct = req.body;
     const product = await productService.createProduct(newProduct);
 
     return ResponseHandler.created(

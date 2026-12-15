@@ -66,5 +66,6 @@ export const seedProduct = async () => {
     ],
   });
 
+
   return seededProducts;
 };

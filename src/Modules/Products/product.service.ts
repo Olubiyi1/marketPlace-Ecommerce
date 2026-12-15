@@ -13,6 +13,15 @@ class ProductService {
     return allProducts;
   }
 
+  async findProductByCategory(categoryId:string){
+    const products = await productRepository.findProductByCategory(categoryId)
+    if(products.length === 0){
+      throw new AppError("Please select a category",400)
+    }
+    productLogs.info(`Products categories ${products.length} displayed` )
+    return products;
+  }
+
   // create product
   async createProduct(data: CreateProductData) {
     const newProduct = await productRepository.createProduct(data);

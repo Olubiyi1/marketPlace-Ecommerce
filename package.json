@@ -2,7 +2,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "seed:products":"tsx src/Modules/Products/seedProductFunc.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",

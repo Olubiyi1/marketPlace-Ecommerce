@@ -6,6 +6,13 @@ class CartRepository {
       where: {
         customerId,
       },
+      include:{
+        items:{
+          include:{
+            product:true
+          }
+        }
+      }
     });
   }
   async viewCart(customerId: string) {
@@ -27,6 +34,13 @@ class CartRepository {
       data: {
         customerId,
       },
+      include:{
+        items:{
+          include:{
+            product:true
+          }
+        }
+      }
     });
   }
   async findCartItem(cartId: string, productId: string) {
@@ -45,6 +59,9 @@ class CartRepository {
         productId,
         quantity,
       },
+      include:{
+        product:true
+      }
     });
   }
 
@@ -56,6 +73,9 @@ class CartRepository {
       data: {
         quantity,
       },
+      include:{
+        product:true
+      }
     });
   }
 
