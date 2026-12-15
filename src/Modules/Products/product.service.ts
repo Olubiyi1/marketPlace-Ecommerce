@@ -2,10 +2,21 @@ import AppError from "../../ErrorHandlers/appError.js";
 import productRepository from "../../Repository/product.repository.js";
 import { createLabel } from "../../Utils/createLabel.js";
 import type { CreateProductData, UpdateProductData } from "./product.dto.js";
+import categoryService from "../Category/category.service.js";
 
 const productLogs = createLabel("PRODUCT_LOGS");
 
 class ProductService {
+  async findProductById(id: string) {
+    const product = await productRepository.findProductById(id);
+
+    if (!product) {
+      throw new AppError("Product not found", 404);
+    }
+
+    return product;
+  }
+
   // get all products
   async getAllProducts() {
     const allProducts = await productRepository.findAllProducts();
@@ -13,12 +24,15 @@ class ProductService {
     return allProducts;
   }
 
-  async findProductByCategory(categoryId:string){
-    const products = await productRepository.findProductByCategory(categoryId)
-    if(products.length === 0){
-      throw new AppError("Please select a category",400)
+  async findProductByCategory(categoryName: string) {
+    const category = await categoryService.findCategoryByName(categoryName);
+
+    const products = await productRepository.findProductByCategory(category.id);
+
+    if (products.length === 0) {
+      throw new AppError("No products found in this category", 404);
     }
-    productLogs.info(`Products categories ${products.length} displayed` )
+
     return products;
   }
 
@@ -46,16 +60,23 @@ class ProductService {
     return updatedProduct;
   }
 
-async deactivateProduct(id: string) {
-  const deactivatedProduct =
-    await productRepository.deactivateProduct(id);
+  async deactivateProduct(id: string) {
+    const existingProduct = await productRepository.findProductById(id);
 
-  productLogs.info(
-    `${deactivatedProduct.name} currently set to unavailable`
-  );
+    if (!existingProduct) {
+      throw new AppError("Product not found", 404);
+    }
 
-  return deactivatedProduct;
+    if (!existingProduct.isAvailable) {
+      throw new AppError("Product is already unavailable", 400);
+    }
+
+    const deactivatedProduct = await productRepository.deactivateProduct(id);
+
+    productLogs.info(`${deactivatedProduct.name} currently set to unavailable`);
+
+    return deactivatedProduct;
+  }
 }
-}
 
-export default new ProductService;
+export default new ProductService();

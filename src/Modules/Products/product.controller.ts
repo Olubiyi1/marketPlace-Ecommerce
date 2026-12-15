@@ -5,6 +5,18 @@ import asyncHandler from "../../Utils/asyncHandler.js";
 import AppError from "../../ErrorHandlers/appError.js";
 
 class ProductController {
+  getProductById = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    const product = await productService.findProductById(id as string);
+
+    return ResponseHandler.success(
+      res,
+      "Product retrieved successfully",
+      product,
+    );
+  });
+
   // get all products
   getAllProducts = asyncHandler(async (req: Request, res: Response) => {
     const products = await productService.getAllProducts();
@@ -17,14 +29,19 @@ class ProductController {
   });
 
   getProductByCategory = asyncHandler(async (req: Request, res: Response) => {
-    const categoryId = req.query.categoryId as string;
+    const categoryName = req.query.category as string;
 
-    if (!categoryId) {
-      throw new AppError("Please provide a category ID", 400);
+    if (!categoryName) {
+      throw new AppError("Please provide a category name", 400);
     }
 
-    const products = await productService.findProductByCategory(categoryId)
-    return ResponseHandler.success(res,"Products retrieved successfully",products)
+    const products = await productService.findProductByCategory(categoryName);
+
+    return ResponseHandler.success(
+      res,
+      "Products retrieved successfully",
+      products,
+    );
   });
 
   // create product
