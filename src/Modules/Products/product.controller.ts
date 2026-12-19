@@ -34,6 +34,20 @@ class ProductController {
     );
   });
 
+  // search product
+
+  searchProducts = asyncHandler(async(req:Request,res:Response)=>{
+    const search = req.query.name
+    if(typeof search !== "string" || search.trim()){
+      throw new AppError("Please provide a valid search term",400)
+    }
+    const products = await productService.searchProducts(search.trim())
+
+    return ResponseHandler.success(res,"Productd retrieved successfully",products)
+
+  })
+
+  // get product by category
   getProductByCategory = asyncHandler(async (req: Request, res: Response) => {
     const categoryName = req.query.category as string;
 

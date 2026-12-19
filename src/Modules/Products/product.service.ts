@@ -33,6 +33,16 @@ class ProductService {
       }
     };
   }
+  async searchProducts(search:string){
+    if(!search.trim()){
+      throw new AppError("Please provide a product to search",400)
+    }
+    const products = await productRepository.searcproduct(search)
+    if(search.length === 0){
+      throw new AppError("No matching products found",400)
+    }
+    return products
+  }
 
   async findProductByCategory(categoryName: string) {
     const category = await categoryService.findCategoryByName(categoryName);

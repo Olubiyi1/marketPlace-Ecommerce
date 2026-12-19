@@ -6,6 +6,7 @@ const productRouter = Router();
 productRouter.get("/", productController.getAllProducts);
 productRouter.get("/category", productController.getProductByCategory);
 productRouter.get("/:id", productController.getProductById);
+productRouter.get("/search",productController.searchProducts)
 
 productRouter.post("/", productController.createProduct);
 productRouter.patch("/deactivate/:id", productController.deactivateProduct);

@@ -35,6 +35,19 @@ class ProductRepository {
 
   }
 
+  async searcproduct(search:string){
+    return prisma.product.findFirst({
+      where:{
+        isAvailable:true,
+        name:{
+          contains:search,
+          mode:"insensitive"
+        }
+      }
+    })
+
+  }
+
   async findProductByCategory(categoryId:string){ 
     return await prisma.product.findMany({
       where:{
