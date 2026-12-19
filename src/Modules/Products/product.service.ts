@@ -18,10 +18,20 @@ class ProductService {
   }
 
   // get all products
-  async getAllProducts() {
-    const allProducts = await productRepository.findAllProducts();
-    productLogs.info("All products");
-    return allProducts;
+  async getAllProducts(page:number,limit:number) {
+    const skip = (page - 1) * limit
+    const{products,totalProducts}= await productRepository.findAllProducts(skip,limit)
+    const totalPages = Math.ceil(totalProducts/limit)
+    productLogs.info("All products retrieved successfully");
+    return {
+      products,
+      pagination:{
+        totalProducts,
+        totalPages,
+        currentPage:page,
+        limit
+      }
+    };
   }
 
   async findProductByCategory(categoryName: string) {

@@ -17,10 +17,22 @@ class ProductRepository {
   }
 
   // Find all products
-  async findAllProducts() {
-    return await prisma.product.findMany({
-        where:{isAvailable:true}
-    });
+  async findAllProducts(skip:number,limit:number) {
+    const [products, totalProducts] = await Promise.all([
+        prisma.product.findMany({
+        where:{isAvailable:true},
+        skip,
+        take:limit,
+        orderBy:{
+          createdAt:"desc"
+        }
+    }),
+    prisma.product.count()
+    ]);
+    return{
+      products,totalProducts
+    }
+
   }
 
   async findProductByCategory(categoryId:string){ 

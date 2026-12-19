@@ -19,7 +19,13 @@ class ProductController {
 
   // get all products
   getAllProducts = asyncHandler(async (req: Request, res: Response) => {
-    const products = await productService.getAllProducts();
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 10
+
+    if(page < 1 || limit < 1 || limit < 100){
+      throw new AppError("Invalid page number",400)
+    }
+    const products = await productService.getAllProducts(page,limit);
 
     return ResponseHandler.success(
       res,
