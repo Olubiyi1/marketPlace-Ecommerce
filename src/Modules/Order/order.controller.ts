@@ -5,11 +5,11 @@ import asyncHandler from "../../Utils/asyncHandler.js";
 
 class OrderController {
   createOrder = asyncHandler(async (req: Request, res: Response) => {
-    const { customerId, ...orderData } = req.body;
+    const { customerId } = req.body;
 
     const order = await orderService.createOrder(
       customerId,
-      orderData
+
     );
 
     return ResponseHandler.created(
