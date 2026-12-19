@@ -6,13 +6,13 @@ class CartRepository {
       where: {
         customerId,
       },
-      include:{
-        items:{
-          include:{
-            product:true
-          }
-        }
-      }
+      include: {
+        items: {
+          include: {
+            product: true,
+          },
+        },
+      },
     });
   }
   async viewCart(customerId: string) {
@@ -34,23 +34,23 @@ class CartRepository {
       data: {
         customerId,
       },
-      include:{
-        items:{
-          include:{
-            product:true
-          }
-        }
-      }
+      include: {
+        items: {
+          include: {
+            product: true,
+          },
+        },
+      },
     });
   }
   async findCartItem(cartId: string, productId: string) {
-  return prisma.cartItem.findFirst({
-    where: {
-      cartId,
-      productId
-    }
-  });
-}
+    return prisma.cartItem.findFirst({
+      where: {
+        cartId,
+        productId,
+      },
+    });
+  }
 
   async addToCart(cartId: string, productId: string, quantity: number) {
     return prisma.cartItem.create({
@@ -59,9 +59,9 @@ class CartRepository {
         productId,
         quantity,
       },
-      include:{
-        product:true
-      }
+      include: {
+        product: true,
+      },
     });
   }
 
@@ -73,9 +73,9 @@ class CartRepository {
       data: {
         quantity,
       },
-      include:{
-        product:true
-      }
+      include: {
+        product: true,
+      },
     });
   }
 
@@ -83,6 +83,13 @@ class CartRepository {
     return prisma.cartItem.delete({
       where: {
         id: cartItemId,
+      },
+    });
+  }
+  async clearCart(cartId: string) {
+    return prisma.cartItem.deleteMany({
+      where: {
+        cartId,
       },
     });
   }
