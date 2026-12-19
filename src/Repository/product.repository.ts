@@ -18,16 +18,16 @@ class ProductRepository {
 
   // Find all products
   async findAllProducts(skip:number,limit:number) {
+
+    const where= {isAvailable:true}
     const [products, totalProducts] = await Promise.all([
         prisma.product.findMany({
-        where:{isAvailable:true},
+        where,
         skip,
         take:limit,
-        orderBy:{
-          createdAt:"desc"
-        }
+        orderBy:[{createdAt:"desc"},{id:"desc"}]
     }),
-    prisma.product.count()
+    prisma.product.count({where})
     ]);
     return{
       products,totalProducts
