@@ -9,6 +9,11 @@ class ProductRepository {
     });
   }
 
+  // create many product
+  async createManyProducts(data: CreateProductData[]) {
+    return prisma.product.createMany({data});
+}
+
   // Find a product by ID
   async findProductById(id: string) {
     return await prisma.product.findUnique({

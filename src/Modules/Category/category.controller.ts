@@ -4,6 +4,13 @@ import categoryService from "./category.service.js";
 import ResponseHandler from "../../Utils/responseHandler.js";
 
 class CategoryController {
+
+  getAllCategory = asyncHandler(async(req: Request, res: Response)=>{
+    const allCategory = await categoryService.getAllCategory()
+    return ResponseHandler.success(res,"All categories retrieved",allCategory)
+
+  })
+  
   createCategory = asyncHandler(async (req: Request, res: Response) => {
     const { name } = req.body;
 

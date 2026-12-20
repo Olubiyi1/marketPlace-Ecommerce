@@ -5,32 +5,35 @@ import asyncHandler from "../../Utils/asyncHandler.js";
 
 class OrderController {
   createOrder = asyncHandler(async (req: Request, res: Response) => {
-    const { customerId } = req.body;
+    const customerId = req.params.customerId as string;
 
-    const order = await orderService.createOrder(
-      customerId,
+    const order = await orderService.createOrder(customerId);
 
+    return ResponseHandler.created(res, "Order created successfully", order);
+  });
+
+  getCustomerOrderById = asyncHandler(async (req: Request, res: Response) => {
+    const { customerId, orderId } = req.params;
+
+    const order = await orderService.getCustomerOrderById(
+      orderId as string,
+      customerId as string,
     );
 
-    return ResponseHandler.created(
+    return ResponseHandler.success(res, "Order retrieved successfully", order);
+  });
+
+  getMyOrders = asyncHandler(async (req: Request, res: Response) => {
+    const customerId = req.params.customerId as string;
+
+    const orders = await orderService.getMyOrders(customerId);
+
+    return ResponseHandler.success(
       res,
-      "Order created successfully",
-      order
+      "Customer orders retrieved successfully",
+      orders,
     );
   });
-  
-  getCustomerOrderById = asyncHandler(async(req:Request,res:Response)=>{
-    const {customerId,orderId} = req.body
-    
-      const order = await orderService.getCustomerOrderById(orderId,customerId)
-      return ResponseHandler.success(res,"Order retrieved successfully",order)
-  })
-
-  getOrderId = asyncHandler(async(req:Request,res:Response)=>{
-    const {orderId} = req.body
-    const order = await orderService.getOrderById(orderId)
-    return ResponseHandler.success(res,`${order.customer.firstName} ${order.customer.lastName} order retrieved successfully`,order)
-  })
 }
 
 export default new OrderController();

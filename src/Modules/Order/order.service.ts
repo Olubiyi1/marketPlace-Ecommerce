@@ -86,7 +86,7 @@ class OrderService {
         orderId: order.id,
       },
       {
-        delay: 15 * 60 * 1000,
+        delay: 3 * 60 * 1000,
       },
     );
     return order;
@@ -104,14 +104,12 @@ class OrderService {
     return order;
   }
 
-  // for admin
-  async getOrderById(orderId: string) {
-    const order = await orderRepository.findOrderById(orderId);
-    if (!order) {
-      throw new AppError("Order not found", 404);
-    }
-    return order;
-  }
+  
+  async getMyOrders(customerId: string) {
+  const orders = await orderRepository.findMyOrder(customerId);
+
+  return orders;
+}
 }
 
 export default new OrderService();

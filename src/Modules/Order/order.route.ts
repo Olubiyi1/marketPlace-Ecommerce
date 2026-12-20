@@ -1,8 +1,10 @@
-import express from "express"
-import orderController from "./order.controller.js"
+import express from "express";
+import orderController from "./order.controller.js";
 
-const orderRouter = express()
+const orderRouter = express();
 
-orderRouter.post("/create-orders",orderController.createOrder)
+orderRouter.post("/create-orders/:customerId", orderController.createOrder);
+orderRouter.get("/customer/:customerId", orderController.getMyOrders);
+orderRouter.get("/customer/:customerId/orders/:orderId",orderController.getCustomerOrderById);
 
 export default orderRouter;

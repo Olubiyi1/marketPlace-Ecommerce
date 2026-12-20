@@ -62,6 +62,12 @@ class ProductService {
     productLogs.info(`Product ${data.name} added to available product`);
     return newProduct;
   }
+  // create bulk product
+  async createManyProducts(data: CreateProductData[]) {
+    const newProduct = await productRepository.createManyProducts(data);
+    productLogs.info(`Product ${data.length} products added to available product`);
+    return newProduct;
+  }
 
   // update product
   async updateProduct(id: string, updatedData: UpdateProductData) {

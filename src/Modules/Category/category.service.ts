@@ -2,6 +2,10 @@ import categoryRepository from "../../Repository/category.repository.js";
 import AppError from "../../ErrorHandlers/appError.js";
 
 class CategoryService{
+
+    async getAllCategory(){
+        return await categoryRepository.getAllCategory()
+    }
     async createCategory(name:string){
        const existingCategory = await categoryRepository.findCategoryByName(name)
 

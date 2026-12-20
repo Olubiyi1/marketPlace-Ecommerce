@@ -19,13 +19,13 @@ class ProductController {
 
   // get all products
   getAllProducts = asyncHandler(async (req: Request, res: Response) => {
-    const page = Number(req.query.page) || 1
-    const limit = Number(req.query.limit) || 10
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
 
-    if(page < 1 || limit < 1 || limit > 100){
-      throw new AppError("Invalid page number",400)
+    if (page < 1 || limit < 1 || limit > 100) {
+      throw new AppError("Invalid page number", 400);
     }
-    const products = await productService.getAllProducts(page,limit);
+    const products = await productService.getAllProducts(page, limit);
 
     return ResponseHandler.success(
       res,
@@ -36,16 +36,19 @@ class ProductController {
 
   // search product
 
-  searchProducts = asyncHandler(async(req:Request,res:Response)=>{
-    const search = req.query.name
-    if(typeof search !== "string" || search.trim()){
-      throw new AppError("Please provide a valid search term",400)
+  searchProducts = asyncHandler(async (req: Request, res: Response) => {
+    const search = req.query.name;
+    if (typeof search !== "string" || search.trim()) {
+      throw new AppError("Please provide a valid search term", 400);
     }
-    const products = await productService.searchProducts(search.trim())
+    const products = await productService.searchProducts(search.trim());
 
-    return ResponseHandler.success(res,"Productd retrieved successfully",products)
-
-  })
+    return ResponseHandler.success(
+      res,
+      "Productd retrieved successfully",
+      products,
+    );
+  });
 
   // get product by category
   getProductByCategory = asyncHandler(async (req: Request, res: Response) => {
@@ -75,6 +78,20 @@ class ProductController {
       product,
     );
   });
+
+  // create many products
+
+  async createManyProducts(req: Request, res: Response) {
+    const { products } = req.body;
+
+    const newProducts = await productService.createManyProducts(products);
+
+    return ResponseHandler.created(
+      res,
+      "Products created successfully",
+      newProducts,
+    );
+  }
 
   // update product
   updateProduct = asyncHandler(async (req: Request, res: Response) => {

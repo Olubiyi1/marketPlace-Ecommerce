@@ -2,6 +2,10 @@ import prisma from "../lib/prisma.js";
 
 class CategoryRepository{
 
+  async getAllCategory(){
+    return prisma.category.findMany()
+  }
+
     async createCategory(name:string){
         return prisma.category.create({
             data:{
