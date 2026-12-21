@@ -44,12 +44,17 @@ class Guards {
       { expiresIn: "7d" },
     );
 
-    const hashedRefreshToken = createHash("sha256").update(refreshToken).digest("hex")
-    return {refreshToken,hashedRefreshToken};
+    const hashedRefreshToken = createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
+    return { refreshToken, hashedRefreshToken };
   }
 
-  static verifyRefreshToken(refreshToken:string) : UserPayload{
-    return jwt.verify(refreshToken,config.refresh_token_secret_key) as UserPayload
+  static verifyRefreshToken(refreshToken: string): UserPayload {
+    return jwt.verify(
+      refreshToken,
+      config.refresh_token_secret_key,
+    ) as UserPayload;
   }
 }
 export default Guards;
