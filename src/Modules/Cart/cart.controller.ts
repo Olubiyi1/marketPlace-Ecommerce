@@ -6,7 +6,7 @@ import ResponseHandler from "../../Utils/responseHandler.js";
 class CartController {
   // View cart
   viewCart = asyncHandler(async (req: Request, res: Response) => {
-    const { custId } = req.body;
+    const custId = req.user!.id
 
     const cart = await cartService.viewCart(custId);
 
@@ -15,7 +15,8 @@ class CartController {
 
   // Add item to cart
   addItems = asyncHandler(async (req: Request, res: Response) => {
-    const { custId, items } = req.body;
+    const { items } = req.body;
+    const custId = req.user!.id
 
     const cart = await cartService.addToCart(custId, items);
 
@@ -28,7 +29,8 @@ class CartController {
 
   // Update cart item
   updateCart = asyncHandler(async (req: Request, res: Response) => {
-    const { custId, quantity } = req.body;
+    const {quantity } = req.body;
+    const custId = req.user!.id
     const cartItemId = req.params.cartItemId as string;
 
     const item = await cartService.updateCartItem(custId, cartItemId, quantity);
@@ -38,7 +40,7 @@ class CartController {
 
   // Remove item from cart
   removeItem = asyncHandler(async (req: Request, res: Response) => {
-    const { custId } = req.body;
+    const custId = req.user!.id
     const cartItemId = req.params.cartItemId as string;
 
     await cartService.deleteCartItem(custId, cartItemId);
@@ -48,9 +50,8 @@ class CartController {
 
   // clear cust cart
   clearCart = asyncHandler(async (req: Request, res: Response) => {
-    const cartId = req.params.cartId as string;
-    await cartService.clearcart(cartId);
-
+    const custId = req.user!.id
+    await cartService.clearcart(custId);
     return ResponseHandler.success(res, "Cart cleared");
   });
 }

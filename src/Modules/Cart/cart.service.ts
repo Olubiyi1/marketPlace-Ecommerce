@@ -143,8 +143,8 @@ class CartService {
     return removedItem;
   }
 
-  async clearcart(cartId: string) {
-    return await cartRepository.clearCart(cartId);
+  async clearcart(custId: string) {
+    return await cartRepository.clearCart(custId);
   }
 }
 

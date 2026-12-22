@@ -86,10 +86,14 @@ class CartRepository {
       },
     });
   }
-  async clearCart(cartId: string) {
+  async clearCart(custId: string) {
     return prisma.cartItem.deleteMany({
       where: {
-        cartId,
+        cart: {
+          is: {
+            customerId: custId,
+          },
+        },
       },
     });
   }
