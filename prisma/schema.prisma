@@ -130,7 +130,9 @@ model Payment {
   id            String        @id @default(uuid())
   orderId       String
   reference     String        @unique
+  transactionId String?
   amount        Decimal       @db.Decimal(10, 2)
+  currency      String        @default("NGN")
   provider      String
   paymentStatus PaymentStatus @default(PENDING)
   paidAt        DateTime?
@@ -138,6 +140,8 @@ model Payment {
   updatedAt     DateTime      @updatedAt
 
   order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
 }
 
 model AuditLog {
