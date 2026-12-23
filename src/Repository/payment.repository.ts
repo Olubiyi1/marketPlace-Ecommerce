@@ -44,6 +44,13 @@ class PaymentRepository {
       },
     });
   }
+  async findPaymentByIdempotencyKey(idempotencyKey: string) {
+    return prisma.payment.findUnique({
+      where: {
+        idempotencyKey,
+      },
+    });
+  }
 }
 
 export default new PaymentRepository();
