@@ -8,9 +8,7 @@ const reservationWorker = new Worker(
     const { orderId } = job.data;
 
     await prisma.$transaction(async (tx) => {
-      // cancel order if still pending and expired
-
-      
+      // 1. Cancel the order if it is still pending and expired
       const cancelledOrder = await tx.order.updateMany({
         where: {
           id: orderId,
@@ -24,22 +22,31 @@ const reservationWorker = new Worker(
         },
       });
 
-      // stop if order wasnt cancelled
+      // 2. Stop if the order was not cancelled
       if (cancelledOrder.count === 0) {
         console.log(`Order ${orderId} is not eligible for cancellation`);
         return;
       }
 
-      //   retrieve all items belonging to the order
+      // 3. Expire all pending payment attempts for this order
+      await tx.payment.updateMany({
+        where: {
+          orderId,
+          paymentStatus: "PENDING",
+        },
+        data: {
+          paymentStatus: "EXPIRED",
+        },
+      });
 
+      // 4. Retrieve all items belonging to the order
       const orderItems = await tx.orderItem.findMany({
         where: {
           orderId,
         },
       });
 
-      //   restore stock for each product
-
+      // 5. Restore the reserved stock
       for (const item of orderItems) {
         await tx.product.update({
           where: {
@@ -52,11 +59,15 @@ const reservationWorker = new Worker(
           },
         });
       }
-      console.log(`Order ${orderId} cancelled and stock restored`);
+
+      console.log(
+        `Order ${orderId} cancelled, pending payments expired, and stock restored`,
+      );
     });
   },
   {
     connection: redisConnection,
   },
 );
+
 export default reservationWorker;
