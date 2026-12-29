@@ -1,6 +1,7 @@
 import AppError from "../ErrorHandlers/appError.js";
 import { Prisma } from "../generated/prisma/client.js";
 import prisma from "../lib/prisma.js";
+import { OrderStatus } from "../generated/prisma/client.js";
 
 class OrderRepository {
   // find products by their IDs
@@ -19,7 +20,7 @@ class OrderRepository {
     totalAmount: Prisma.Decimal,
     items: { productId: string; quantity: number; unitPrice: Prisma.Decimal }[],
   ) {
-    const reservationExpiry = new Date(Date.now() + 3 * 60 * 1000);
+    const reservationExpiry = new Date(Date.now() + 15 * 60 * 1000);
 
     // begin transaction
     const order = await prisma.$transaction(async (tx) => {
@@ -87,6 +88,12 @@ class OrderRepository {
             product: true,
           },
         },
+        customer: {
+          select: {
+            id: true,
+            email: true,
+          },
+        },
       },
     });
     return order;
@@ -121,14 +128,20 @@ class OrderRepository {
           },
         },
         customer: {
-          select:{
-            id:true,
-            email:true,
-            firstName:true,
-            lastName:true
-          }
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+          },
         },
       },
+    });
+  }
+  async updateOrderStatus(orderId: string, orderStatus: OrderStatus) {
+    return prisma.order.update({
+      where: { id: orderId },
+      data: { orderStatus },
     });
   }
 }

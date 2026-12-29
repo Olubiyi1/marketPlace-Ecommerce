@@ -6,7 +6,7 @@ import ResponseHandler from "../../Utils/responseHandler.js";
 class CartController {
   // View cart
   viewCart = asyncHandler(async (req: Request, res: Response) => {
-    const custId = req.user!.id
+    const {custId} = req.body
 
     const cart = await cartService.viewCart(custId);
 
@@ -16,7 +16,7 @@ class CartController {
   // Add item to cart
   addItems = asyncHandler(async (req: Request, res: Response) => {
     const { items } = req.body;
-    const custId = req.user!.id
+    const {custId} = req.body
 
     const cart = await cartService.addToCart(custId, items);
 

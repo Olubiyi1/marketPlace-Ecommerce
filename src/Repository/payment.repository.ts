@@ -1,54 +1,81 @@
 import prisma from "../lib/prisma.js";
-import { PaymentStatus } from "../generated/prisma/enums.js";
+import { PaymentStatus, OrderStatus } from "../generated/prisma/enums.js";
+import type { Prisma } from "../generated/prisma/client.js";
 
 export interface CreatePaymentInput {
   orderId: string;
   reference: string;
-  amount: number;
+  idempotencyKey: string;
+  amount: Prisma.Decimal;
   provider: string;
 }
 
 class PaymentRepository {
-  async createPayement(data: CreatePaymentInput) {
-    return await prisma.payment.create({
+  async createPayment(data: CreatePaymentInput) {
+    return prisma.payment.create({
       data: {
         orderId: data.orderId,
         reference: data.reference,
+        idempotencyKey: data.idempotencyKey,
         amount: data.amount,
         provider: data.provider,
       },
     });
   }
+
   async findPaymentByReference(reference: string) {
-    return await prisma.payment.findUnique({
-      where: {
-        reference,
-      },
+    return prisma.payment.findUnique({
+      where: { reference },
     });
   }
 
-  async updatePaymentStatus(reference: string, paymentStatus: PaymentStatus) {
-    return await prisma.payment.update({
-      where: {
-        reference,
-      },
-      data: {
-        paymentStatus,
-      },
+  async updatePaymentStatus(
+    reference: string,
+    paymentStatus: PaymentStatus,
+  ) {
+    return prisma.payment.update({
+      where: { reference },
+      data: { paymentStatus },
     });
   }
+
   async findPaymentsByOrderId(orderId: string) {
-    return await prisma.payment.findMany({
-      where: {
-        orderId,
-      },
+    return prisma.payment.findMany({
+      where: { orderId },
     });
   }
+
   async findPaymentByIdempotencyKey(idempotencyKey: string) {
     return prisma.payment.findUnique({
-      where: {
-        idempotencyKey,
-      },
+      where: { idempotencyKey },
+    });
+  }
+
+  async updateAuthorizationUrl(reference: string, authorizationUrl: string) {
+    return prisma.payment.update({
+      where: { reference },
+      data: { authorizationUrl },
+    });
+  }
+
+  async completePayment(reference: string, orderId: string) {
+    return prisma.$transaction(async (tx) => {
+      const payment = await tx.payment.update({
+        where: { reference },
+        data: {
+          paymentStatus: PaymentStatus.SUCCESSFUL,
+          paidAt: new Date(),
+        },
+      });
+
+      const order = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          orderStatus: OrderStatus.CONFIRMED,
+        },
+      });
+
+      return { payment, order };
     });
   }
 }

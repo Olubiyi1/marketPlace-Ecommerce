@@ -79,14 +79,14 @@ class OrderService {
     // Clear customer's cart
     await cartRepository.clearCart(cart.id);
 
-    // clear order if not paid after 15mins
+    // clear order if not paid after 3mins
     await reservationQueue.add(
       "expire-reservation",
       {
         orderId: order.id,
       },
       {
-        delay: 3 * 60 * 1000,
+        delay: 15 * 60 * 1000,
       },
     );
     return order;
