@@ -29,10 +29,7 @@ class PaymentRepository {
     });
   }
 
-  async updatePaymentStatus(
-    reference: string,
-    paymentStatus: PaymentStatus,
-  ) {
+  async updatePaymentStatus(reference: string, paymentStatus: PaymentStatus) {
     return prisma.payment.update({
       where: { reference },
       data: { paymentStatus },
@@ -60,22 +57,72 @@ class PaymentRepository {
 
   async completePayment(reference: string, orderId: string) {
     return prisma.$transaction(async (tx) => {
-      const payment = await tx.payment.update({
-        where: { reference },
+      // Complete payment only if it is still pending
+      const paymentUpdate = await tx.payment.updateMany({
+        where: {
+          reference,
+          paymentStatus: PaymentStatus.PENDING,
+        },
         data: {
           paymentStatus: PaymentStatus.SUCCESSFUL,
           paidAt: new Date(),
         },
       });
 
-      const order = await tx.order.update({
-        where: { id: orderId },
+      // Prevent duplicate processing
+      if (paymentUpdate.count === 0) {
+        return null;
+      }
+
+      // Confirm order only if it is still pending
+      const orderUpdate = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          orderStatus: OrderStatus.PENDING,
+        },
         data: {
           orderStatus: OrderStatus.CONFIRMED,
         },
       });
 
-      return { payment, order };
+      // Fetch updated records
+      const payment = await tx.payment.findUniqueOrThrow({
+        where: { reference },
+      });
+
+      const order = await tx.order.findUniqueOrThrow({
+        where: { id: orderId },
+      });
+
+      return {
+        payment,
+        order,
+        requiresReview: orderUpdate.count === 0,
+      };
+    });
+  }
+
+  async findCustomerPaymentHistory(customerId: string) {
+    return prisma.payment.findMany({
+      where: {
+        order: {
+          customerId,
+        },
+      },
+      select: {
+        id: true,
+        orderId: true,
+        reference: true,
+        amount: true,
+        currency: true,
+        provider: true,
+        paymentStatus: true,
+        createdAt: true,
+        paidAt: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
     });
   }
 }

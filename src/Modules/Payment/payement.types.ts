@@ -14,3 +14,11 @@ export interface PaystackInitializeResponse {
     reference: string;
   };
 }
+
+export interface PaystackWebhookData {
+    id: number;
+    status: string;
+    reference: string;
+    amount: number;
+    currency: string;
+}

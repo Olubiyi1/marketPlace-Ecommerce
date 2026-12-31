@@ -50,7 +50,7 @@ class CartController {
 
   // clear cust cart
   clearCart = asyncHandler(async (req: Request, res: Response) => {
-    const custId = req.user!.id
+    const {custId} = req.body
     await cartService.clearcart(custId);
     return ResponseHandler.success(res, "Cart cleared");
   });

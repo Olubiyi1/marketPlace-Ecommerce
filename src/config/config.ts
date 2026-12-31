@@ -10,5 +10,6 @@ export default {
   base_url:process.env.BASE_URL as string,
   access_token_secret_key:process.env.ACCESS_TOKEN_SECRET_KEY as string,
   refresh_token_secret_key:process.env.REFRESH_TOKEN_SECRET_KEY as string,
-  paystack_secret_key:process.env.PAYSTACK_SECRET_KEY
+  paystack_secret_key:process.env.PAYSTACK_SECRET_KEY,
+  paystack_webhook_secret:process.env.PAYSTACK_WEBHOOK_SECRET
 };

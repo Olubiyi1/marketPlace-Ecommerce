@@ -28,11 +28,41 @@ class PaymentController {
 
     return ResponseHandler.success(res, payment.message, payment);
   });
+  
   webhook = asyncHandler(async (req: Request, res: Response) => {
-    console.log(req.body);
+    const payload = JSON.parse((req.body as Buffer).toString("utf8"));
 
-    return ResponseHandler.success(res,"Webhook received successfully");
+    const { event, data } = payload;
+
+    await paymentService.handleWebhook(event, data);
+
+    return ResponseHandler.success(res, "Webhook processed successfully", null);
   });
+
+  retryPayment = asyncHandler(async (req: Request, res: Response) => {
+    const { reference } = req.params;
+    const customerId = req.body.customerId
+
+    const payment = await paymentService.retryPayment(reference as string, customerId);
+
+    return ResponseHandler.success(
+      res,
+      "Payment retry initialized successfully",
+      payment,
+    );
+  });
+
+  getPaymentHistory = asyncHandler(async (req: Request, res: Response) => {
+    const customerId = req.body;
+
+    const result = await paymentService.getPaymentHistory(customerId);
+
+    return ResponseHandler.success(
+        res,
+        result.message,
+        result.payments,
+    );
+});
 }
 
 export default new PaymentController();

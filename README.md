@@ -1,86 +1,75 @@
 # E-commerce API
 
-A TypeScript-based e-commerce backend built with **Node.js, Express, Prisma, and PostgreSQL**.
+A TypeScript e-commerce backend built with **Express, Prisma and PostgreSQL**, with order reservations handled by **BullMQ** and payments by **Paystack**. It's developed **contract-first**: endpoints are defined in OpenAPI before they're implemented.
 
-This project is being developed using a **contract-first API design approach with OpenAPI**, where API endpoints are defined and documented before implementation.
+> ✅ **Status:** Core features complete. Testing and refinements are ongoing.
 
 ## Tech Stack
 
-* Node.js
-* TypeScript
-* Express.js
-* Prisma ORM
-* PostgreSQL
-* OpenAPI
+Node.js · TypeScript · Express · Prisma · PostgreSQL · Redis · BullMQ · Paystack · OpenAPI · Docker
 
-## Project Goals
+## Features
 
-The goal of this project is to build a structured e-commerce backend while learning and applying:
+- **Authentication:** registration, login, password hashing, email verification, password reset, JWT and authorization middleware
+- **Products:** creation, management, retrieval and stock tracking
+- **Orders:** order items, total calculation, status management and customer order history
+- **Payments:** initialization, verification, retries and status tracking
+- **Reliability:** signed webhooks, idempotency and duplicate payment prevention
+- **Reservations:** expired pending orders are cancelled and their stock restored
 
-* REST API development
-* Authentication and authorization
-* Database design with Prisma
-* Repository and service patterns
-* API contract design with OpenAPI
-* Error handling
-* Payment integration
-* Backend architecture
+## How an Order Works
 
-## API Documentation
+1. A customer creates an order and the stock is reserved.
+2. A delayed BullMQ job is scheduled to expire the reservation.
+3. The customer pays through Paystack.
+4. The API verifies the webhook signature and processes the payment.
+5. If payment isn't completed in time, the order is cancelled and the stock restored.
 
-The API contract is maintained in:
+A successful payment for an expired or cancelled order is flagged for review.
+
+## Architecture
 
 ```text
-docs/
-└── openapi.yaml
+Controller → Service → Repository → Prisma → PostgreSQL
 ```
-
-The OpenAPI document describes the available endpoints, request data, and possible responses.
-
-## Authentication
-
-The authentication system will include:
-
-* User registration
-* User login
-* Email verification
-* Forgot password
-* Password reset
-* Authentication middleware
 
 ## Project Structure
 
 ```text
 src/
 ├── modules/
+│   ├── auth/
+│   ├── user/
+│   ├── product/
+│   ├── order/
+│   └── payment/
 ├── middleware/
 ├── helpers/
-└── ...
+├── repositories/
+└── utils/
 
 docs/
 └── openapi.yaml
 ```
 
-The backend follows the general flow:
+## Getting Started
 
-```text
-Controller
-    ↓
-Service
-    ↓
-Repository
-    ↓
-Prisma
-    ↓
-PostgreSQL
+You'll need Node.js, Docker with Docker Compose, and a Paystack test key.
+
+```bash
+npm install
+cp .env.example .env      # then fill in your values
+docker compose up -d      # starts PostgreSQL and Redis
+npx prisma migrate dev
+npm run dev
 ```
 
-## Status
+To stop PostgreSQL and Redis, run `docker compose down`.
 
-🚧 **Currently in development**
+## API Documentation
 
-The API is being built incrementally, with each feature first defined in the OpenAPI contract before implementation.
+See [`docs/openapi.yaml`](docs/openapi.yaml).
 
-## Purpose
+## What I Learned
 
-This project is primarily a learning and portfolio project focused on understanding how to design and build a backend API in a structured way.
+Building this taught me to design for data consistency, handle payment and order edge cases, and process background jobs reliably.

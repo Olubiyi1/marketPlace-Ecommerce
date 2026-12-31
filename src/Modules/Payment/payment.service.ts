@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import paystackClient from "../../config/payment.config.js";
 import axios from "axios";
 import { PaymentStatus } from "../../generated/prisma/enums.js";
+import type { PaystackWebhookData } from "./payement.types.js";
 
 class PaymentService {
   async initializePayment(
@@ -12,7 +13,7 @@ class PaymentService {
     customerId: string,
     idempotencyKey: string,
   ) {
-    // Check customer order against customer ID
+    // Check customer order
     const custOrder = await orderRepository.findCustomerOrderById(
       orderId,
       customerId,
@@ -109,7 +110,6 @@ class PaymentService {
         authorizationUrl,
       );
 
-      // Return payment details
       return {
         payment,
         authorizationUrl,
@@ -139,7 +139,7 @@ class PaymentService {
 
   // Verify an existing payment
   async verifyPayment(reference: string) {
-    // Find payment in our database
+    // Find payment in database
     const existingPayment =
       await paymentRepository.findPaymentByReference(reference);
 
@@ -155,7 +155,7 @@ class PaymentService {
       };
     }
 
-    // Ask Paystack to verify the transaction
+    // Verify transaction with Paystack
     let response;
 
     try {
@@ -171,33 +171,181 @@ class PaymentService {
 
     const transaction = response.data.data;
 
-    // Verify transaction reference
+    // Validate transaction reference
     if (transaction.reference !== existingPayment.reference) {
       throw new AppError("Payment reference mismatch", 400);
     }
 
-    // Verify transaction amount
+    // Validate transaction amount
     const expectedAmount = existingPayment.amount.mul(100).toNumber();
 
     if (transaction.amount !== expectedAmount) {
       throw new AppError("Payment amount mismatch", 400);
     }
 
-    // Check transaction status
+    // Validate transaction currency
+    if (transaction.currency !== existingPayment.currency) {
+      throw new AppError("Payment currency mismatch", 400);
+    }
+
+    // Validate transaction status
     if (transaction.status !== "success") {
       throw new AppError("Payment has not been completed successfully", 400);
     }
 
-    // Complete payment and confirm order
+    // Complete payment
     const completedPayment = await paymentRepository.completePayment(
       existingPayment.reference,
       existingPayment.orderId,
     );
 
+    if (!completedPayment) {
+      // Check whether another request already completed the payment
+      const latestPayment =
+        await paymentRepository.findPaymentByReference(reference);
+
+      if (latestPayment?.paymentStatus === PaymentStatus.SUCCESSFUL) {
+        return {
+          message: "Payment has already been verified",
+          payment: latestPayment,
+        };
+      }
+
+      throw new AppError(
+        "Payment could not be completed. The order may have expired or been cancelled.",
+        409,
+      );
+    }
+
     return {
-      message: "Payment verified successfully",
-      payment: completedPayment.payment,
-      order: completedPayment.order,
+      message: completedPayment.requiresReview
+        ? "Payment successful, but the order requires review"
+        : "Payment verified successfully",
+      ...completedPayment,
+    };
+  }
+
+  // Handle Paystack webhook
+  async handleWebhook(event: string, data: PaystackWebhookData) {
+    // Ignore unsupported events
+    if (event !== "charge.success") {
+      return {
+        message: "Webhook event ignored",
+      };
+    }
+
+    // Extract transaction details
+    const { reference, status, amount, currency } = data;
+
+    // Find payment
+    const existingPayment =
+      await paymentRepository.findPaymentByReference(reference);
+
+    if (!existingPayment) {
+      throw new AppError("Payment not found", 404);
+    }
+
+    // Prevent duplicate processing
+    if (existingPayment.paymentStatus === PaymentStatus.SUCCESSFUL) {
+      return {
+        message: "Payment already processed",
+      };
+    }
+
+    // Validate transaction status
+    if (status !== "success") {
+      throw new AppError("Payment was not successful", 400);
+    }
+
+    // Validate transaction amount
+    const expectedAmount = existingPayment.amount.mul(100).toNumber();
+
+    if (amount !== expectedAmount) {
+      throw new AppError("Payment amount mismatch", 400);
+    }
+
+    // Validate transaction currency
+    if (currency !== existingPayment.currency) {
+      throw new AppError("Payment currency mismatch", 400);
+    }
+
+    // Complete payment
+    const result = await paymentRepository.completePayment(
+      existingPayment.reference,
+      existingPayment.orderId,
+    );
+
+    if (!result) {
+      // Check whether another request already completed the payment
+      const latestPayment =
+        await paymentRepository.findPaymentByReference(reference);
+
+      if (latestPayment?.paymentStatus === PaymentStatus.SUCCESSFUL) {
+        return {
+          message: "Payment already processed",
+        };
+      }
+
+      throw new AppError(
+        "Payment could not be completed. The order may have expired or been cancelled.",
+        409,
+      );
+    }
+
+    return {
+      message: result.requiresReview
+        ? "Payment successful, but the order requires review"
+        : "Payment completed successfully",
+      ...result,
+    };
+  }
+
+  async retryPayment(reference: string, customerId: string) {
+    // Find previous payment
+    const existingPayment =
+      await paymentRepository.findPaymentByReference(reference);
+
+    if (!existingPayment) {
+      throw new AppError("Payment not found", 404);
+    }
+
+    // Verify payment belongs to customer
+    const custOrder = await orderRepository.findCustomerOrderById(
+      existingPayment.orderId,
+      customerId,
+    );
+
+    if (!custOrder) {
+      throw new AppError("Order not found", 404);
+    }
+
+    // Check payment status
+    if (existingPayment.paymentStatus === PaymentStatus.SUCCESSFUL) {
+      throw new AppError("This payment has already been completed", 400);
+    }
+
+    if (existingPayment.paymentStatus !== PaymentStatus.FAILED) {
+      throw new AppError("Only failed payments can be retried", 400);
+    }
+
+    // Generate a new idempotency key
+    const idempotencyKey = randomUUID();
+
+    // Initialize a new payment attempt
+    return this.initializePayment(
+      existingPayment.orderId,
+      customerId,
+      idempotencyKey,
+    );
+  }
+  async getPaymentHistory(customerId: string) {
+    // Fetch customer payment history
+    const payments =
+      await paymentRepository.findCustomerPaymentHistory(customerId);
+
+    return {
+      message: "Payment history retrieved successfully",
+      payments,
     };
   }
 }
